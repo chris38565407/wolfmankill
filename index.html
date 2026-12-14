@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>狼人殺主持人・線上房間</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120f2a;--bg2:#1d1940;--line:#342e66;--ink:#efeaff;--mute:#a9a2cf;--moon:#f5d77a;--wolf:#ff5a5f;--god:#7cc4ff;--vill:#b9e3a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 80% -10%,#2c2563 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--bg2);border:1px solid var(--line)}
+button:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.main{background:var(--moon);color:#1a1530;border:0;font-weight:700;width:100%;min-height:54px;font-size:18px}
+.ghost{background:transparent;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:640px;margin:0 auto;padding:22px 16px 8px;display:flex;align-items:center;gap:14px}
+header svg{flex:none}
+header h1{font-size:32px}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+#app{max-width:640px;margin:0 auto;padding:8px 16px 48px;display:grid;gap:16px}
+.card{background:color-mix(in srgb,var(--bg2) 85%,transparent);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:12px}
+.card h2{font-size:22px}
+.step{display:flex;align-items:center;gap:10px}
+.step b{min-width:2ch;text-align:center;font-size:22px}
+.step button{width:44px;padding:0;font-size:22px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.row small{color:var(--mute);font-size:13px;line-height:1.35}
+.tag{font-weight:700;padding:3px 10px;border-radius:99px;font-size:15px;white-space:nowrap}
+.w{color:var(--wolf);background:color-mix(in srgb,var(--wolf) 16%,transparent)}
+.g{color:var(--god);background:color-mix(in srgb,var(--god) 16%,transparent)}
+.v{color:var(--vill);background:color-mix(in srgb,var(--vill) 16%,transparent)}
+.sum{margin:0;font-weight:700;color:var(--vill)}.sum.bad{color:var(--wolf)}
+.pass{text-align:center;padding:40px 18px}
+.pass p{color:var(--mute);margin:0}
+.big{font-family:"Noto Serif TC",serif;font-size:84px;font-weight:900;color:var(--moon);line-height:1.1;margin:12px 0}
+.role{text-align:center;padding:30px 18px;border-radius:24px;border:2px solid currentColor}
+.role .nm{font-family:"Noto Serif TC",serif;font-size:64px;font-weight:900;line-height:1.1;margin:8px 0}
+.role p{color:var(--ink);margin:6px 0 0}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--moon)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bar h2{flex:1;font-size:26px;color:var(--moon)}
+.bar span{color:var(--mute);font-size:14px}
+.pls{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.pl{display:grid;gap:0;padding:6px 4px;min-height:58px;line-height:1.2;font-weight:700;font-size:20px}
+.pl small{font-size:13px;font-weight:500}
+.pl.dead{opacity:.4;text-decoration:line-through}
+.script{font-family:"Noto Serif TC",serif;font-size:21px;line-height:1.5;background:#0c0a1f;border-left:4px solid var(--moon);padding:14px 16px;border-radius:0 12px 12px 0}
+.note{color:var(--mute);font-size:14px;margin:0}
+.warn{color:var(--wolf);font-size:14px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.num{font-size:19px;font-weight:700;padding:0}
+.num.none{grid-column:span 2;font-size:15px;font-weight:500}
+.num.on,.tg.on{background:var(--moon);color:#1a1530;border-color:var(--moon)}
+.res{font-size:22px;font-weight:700;margin:0}
+.nav{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.shot{border:2px dashed var(--wolf);border-radius:16px;padding:14px;display:grid;gap:10px}
+.win{text-align:center;font-family:"Noto Serif TC",serif;font-size:34px;font-weight:900;color:#1a1530;background:var(--moon);border-radius:20px;padding:22px}
+.log{margin:0;padding-left:20px;color:var(--mute);font-size:14px;display:grid;gap:2px}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.arm{border-color:var(--wolf);color:var(--wolf)}
+.grp{font-size:15px;color:var(--moon);margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.room{text-align:center;display:grid;gap:10px;justify-items:center}
+.code{font-family:"Noto Serif TC",serif;font-size:64px;font-weight:900;letter-spacing:.08em;color:var(--moon);line-height:1}
+.qr{background:#fff;padding:10px;border-radius:16px;width:min(240px,70vw)}.qr svg{display:block;width:100%;height:auto}
+.seat{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.seat b{font-size:20px;min-width:3ch}.on-dot{width:10px;height:10px;border-radius:50%;background:var(--vill)}.off-dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.fld{display:grid;gap:6px}.fld input{font:20px/1.2 inherit;font-family:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0c0a1f;color:var(--ink);width:100%}
+.pl .who{font-size:12px;color:var(--mute);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.lk b{font-size:20px;min-width:3ch}.lk input{font:14px/1 monospace;background:#0c0a1f;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+.lk a{color:#1a1530;background:#06c755;border-radius:12px;padding:0 12px;min-height:44px;display:flex;align-items:center;text-decoration:none;font-weight:700;font-size:14px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(max-width:480px){.lk{grid-template-columns:auto minmax(0,1fr) auto}.lk input{grid-column:1/-1;order:9}}
+</style>
+<header>
+<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="#f5d77a"/><circle cx="35" cy="20" r="20" fill="#120f2a"/><circle cx="18" cy="30" r="2.4" fill="#d9b85a"/><circle cx="13" cy="20" r="1.6" fill="#d9b85a"/></svg>
+<div><h1>狼人殺主持人</h1><p>一支手機輪流看身分，主持人照流程帶完整局</p></div>
+</header>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script>
+{
+const R={
+wolf:{n:'狼人',t:'w',d:'每晚和狼同伴一起選一名玩家殺害。白天可以自爆，直接進入黑夜。'},
+wking:{n:'狼王',t:'w',d:'出局時可開槍帶走一人（被毒死、殉情不能開槍）。'},
+wwk:{n:'白狼王',t:'w',d:'白天可以自爆，同時帶走任意一名玩家，然後直接進入黑夜。'},
+beauty:{n:'狼美人',t:'w',d:'每晚刀人後再魅惑一人；狼美人出局時，被魅惑者一起殉情。不能自爆，不能連續兩晚魅惑同一人。'},
+hidden:{n:'隱狼',t:'w',d:'你知道狼同伴是誰，但他們不知道你；預言家驗你是好人。不參與刀人，狼隊只剩你時才開始刀人。'},
+garg:{n:'石像鬼',t:'w',d:'不和狼同伴見面。每晚查驗一人的確切角色。不能自爆；狼隊只剩你時才開始刀人。'},
+seer:{n:'預言家',t:'g',d:'每晚查驗一名玩家是好人還是狼人。'},
+witch:{n:'女巫',t:'g',d:'有解藥、毒藥各一瓶，各用一次；同一晚只能用一瓶。'},
+hunter:{n:'獵人',t:'g',d:'出局時可開槍帶走一人（被毒死、殉情不能開槍）。'},
+guard:{n:'守衛',t:'g',d:'每晚守護一人不被狼殺，不能連續兩晚守同一人。'},
+idiot:{n:'白痴',t:'g',d:'被投票出局時翻牌免死，但之後失去投票權。'},
+knight:{n:'騎士',t:'g',d:'白天投票前可翻牌決鬥一人（限一次）：對方是狼則對方出局並直接入夜；不是狼則騎士出局。'},
+keeper:{n:'守墓人',t:'g',d:'每晚得知上一位被投票出局的玩家是好人還是狼人。'},
+crow:{n:'烏鴉',t:'g',d:'每晚詛咒一人，隔天投票時他額外多 2 票。不能連續兩晚詛咒同一人。'},
+cupid:{n:'丘比特',t:'g',d:'第一晚連結兩人成為情侶，一人死亡另一人殉情。若是人狼戀，情侶和丘比特變成第三方，要淘汰其他所有人才獲勝。'},
+vill:{n:'村民',t:'v',d:'沒有特殊能力，白天靠發言推理找出狼人。'}
+};
+const GROUPS=[['狼人陣營',['wolf','wking','wwk','beauty','hidden','garg']],['神職',['seer','witch','hunter','guard','idiot','knight','keeper','crow','cupid']],['平民',['vill']]];
+const ORDER=GROUPS.flatMap(g=>g[1]);
+const NIGHT=['cupid','guard','wolf','beauty','witch','seer','garg','keeper','crow'];
+const TBL={6:{wolf:2,seer:1,witch:1,vill:2},7:{wolf:2,seer:1,witch:1,hunter:1,vill:2},8:{wolf:3,seer:1,witch:1,hunter:1,vill:2},9:{wolf:3,seer:1,witch:1,hunter:1,vill:3},10:{wolf:3,seer:1,witch:1,hunter:1,vill:4},11:{wolf:3,seer:1,witch:1,hunter:1,guard:1,vill:4},12:{wolf:4,seer:1,witch:1,hunter:1,idiot:1,vill:4}};
+const SCRIPT={
+start:'天黑了，所有人請閉眼。',
+cupid:'丘比特請睜眼，請選兩位玩家成為情侶。……丘比特請閉眼。我拍到的兩位請睜眼，互相確認你的情侶。……情侶請閉眼。',
+guard:'守衛請睜眼。你今晚要守護誰？……守衛請閉眼。',
+wolf:'狼人請睜眼，確認你的同伴。今晚你們要殺誰？……狼人請閉眼。',
+beauty:'狼美人請睜眼。你今晚要魅惑誰？……狼美人請閉眼。',
+witch:'女巫請睜眼。今晚這位玩家倒下了，你要用解藥嗎？你要用毒藥嗎？……女巫請閉眼。',
+seer:'預言家請睜眼。你要查驗誰？他的身分是（好人比讚、狼人比倒讚）……預言家請閉眼。',
+garg:'石像鬼請睜眼。你要查驗誰？他的角色是（主持人指給他看）……石像鬼請閉眼。',
+keeper:'守墓人請睜眼。昨天被投票出局的玩家是（好人比讚、狼人比倒讚）……守墓人請閉眼。',
+crow:'烏鴉請睜眼。你今晚要詛咒誰？……烏鴉請閉眼。'
+};
+const K='wwhost-v1';
+const app=document.getElementById('app');
+const preset=n=>{if(TBL[n])return{...TBL[n]};const c={wolf:Math.max(1,Math.floor(n/3)),seer:1};if(n>=6)c.witch=1;if(n>=7)c.hunter=1;if(n>=11)c.guard=1;if(n>=12)c.idiot=1;c.vill=n-Object.values(c).reduce((a,b)=>a+b,0);return c};
+const fresh=()=>({phase:'setup',n:9,c:preset(9)});
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.phase)S=fresh();
+if(S.phase!=='setup'&&S.roles&&S.roles.some(r=>!R[r]))S=fresh();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const sum=()=>ORDER.reduce((a,k)=>a+(S.c[k]||0),0);
+const who=k=>S.roles.map((r,i)=>r===k?i:-1).filter(i=>i>=0);
+const nums=a=>a.length?a.map(i=>i+1).join('、')+' 號':'無';
+const has=k=>S.roles.includes(k);
+const isW=i=>R[S.roles[i]].t==='w';
+const loner=i=>S.roles[i]==='hidden'||S.roles[i]==='garg';
+const wolves=()=>S.roles.map((r,i)=>R[r].t==='w'?i:-1).filter(i=>i>=0);
+const pack=()=>wolves().filter(i=>!loner(i));
+const killers=()=>{const a=pack().filter(i=>S.alive[i]);return a.length?a:wolves().filter(i=>S.alive[i])};
+const tagged=a=>a.length?a.map(i=>`${i+1} 號${S.roles[i]==='wolf'?'':'（'+R[S.roles[i]].n+'）'}`).join('、'):'無';
+const gun=i=>S.roles[i]==='hunter'||S.roles[i]==='wking';
+const steps=()=>['start',...NIGHT.filter(k=>k==='cupid'?has(k)&&S.night===1:k==='wolf'?wolves().length:has(k))];
+const blankT=()=>({guard:null,kill:null,save:false,poison:null,check:null,charm:null,gcheck:null,curse:null});
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const lg=s=>S.log.push(s);
+let flip=false,copied=-1;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gcode=g=>g.toString(36).toUpperCase().padStart(2,'0');
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const qs=new URLSearchParams(location.search);
+let MODE=qs.get('join')?'player':'host';
+const PFX='wwtw-room-';
+/* ---------- host networking ---------- */
+let peer=null,conns={},net='',tries=0;
+function hostOpen(){
+  if(peer||typeof Peer==='undefined'){if(typeof Peer==='undefined'){net='連線元件載入失敗，請確認網路後重新整理';}return}
+  if(!S.room)S.room=String(1000+rnd(9000));
+  net='開房中…';
+  peer=new Peer(PFX+S.room,{debug:0});
+  peer.on('open',()=>{tries=0;net='房間已開，等待玩家加入';render()});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){peer.destroy();peer=null;tries++;if(tries>4){S.room=String(1000+rnd(9000));tries=0}net='房號重新取得中…';render();setTimeout(hostOpen,3000)}
+    else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){net='網路不穩，重新連線中…';render()}
+  });
+  peer.on('disconnected',()=>{setTimeout(()=>{try{peer&&!peer.destroyed&&peer.reconnect()}catch(e){}},2000)});
+  peer.on('connection',c=>{
+    c.on('data',m=>onMsg(c,m));
+    c.on('close',()=>{for(const k in conns)if(conns[k]===c)delete conns[k];render()});
+  });
+}
+function hostClose(){if(peer){try{peer.destroy()}catch(e){}}peer=null;conns={};net=''}
+function onMsg(c,m){
+  if(!m||m.t!=='hi'||typeof m.pid!=='string')return;
+  const pid=m.pid.slice(0,40),name=String(m.name||'').trim().slice(0,12)||'玩家';
+  S.players=S.players||[];
+  let p=S.players.find(x=>x.pid===pid);
+  if(!p){
+    if(S.phase!=='room'||S.players.length>=S.n){try{c.send({t:'full'})}catch(e){}return}
+    p={pid,name};S.players.push(p);
+  }else p.name=name;
+  conns[pid]=c;render();
+}
+function stateFor(i){
+  const dealt=S.phase==='host';
+  const o={t:'st',room:S.room,seat:i,n:S.n,names:(S.players||[]).map(p=>p.name),dealt};
+  if(!dealt)return o;
+  const r=S.roles[i];
+  o.role=r;o.gid=S.gid;
+  o.mates=r==='garg'||R[r].t!=='w'?[]:pack().filter(x=>x!==i);
+  if(S.lovers&&S.lovers.length===2&&S.lovers.includes(i)&&(S.night>1||S.stage!=='night'))o.lover=S.lovers.find(x=>x!==i);
+  o.alive=S.alive;o.win=S.win;
+  o.label=S.stage==='night'?`第 ${S.night} 夜`:`第 ${S.night} 天`;
+  o.ann=S.stage==='dawn'?S.dawn:S.stage==='day'?S.voted:'天黑請閉眼';
+  return o;
+}
+function sync(){(S.players||[]).forEach((p,i)=>{const c=conns[p.pid];if(c&&c.open){try{c.send(stateFor(i))}catch(e){}}})}
+/* ---------- player networking ---------- */
+let jp=null,jc=null,PS=null,pmsg='',J=LS.get('wwjoin')||{},pid=LS.get('wwpid');
+if(!pid){pid='p'+Date.now().toString(36)+rnd(1e6).toString(36);LS.set('wwpid',pid)}
+let rt=null;
+function retry(ms){clearTimeout(rt);rt=setTimeout(connect,ms)}
+function join(){
+  if(typeof Peer==='undefined'){pmsg='連線元件載入失敗，請確認網路後重新整理';render();return}
+  if(jp)return;
+  pmsg='連線中…';
+  jp=new Peer(undefined,{debug:0});
+  jp.on('open',connect);
+  jp.on('error',e=>{if(e.type==='peer-unavailable'){pmsg=`找不到房間 ${J.code}，等主持人開房中…（也請確認房號）`;render();retry(4000)}else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){pmsg='網路不穩，重新連線中…';render()}});
+  jp.on('disconnected',()=>{setTimeout(()=>{try{jp&&!jp.destroyed&&jp.reconnect()}catch(e){}},2000)});
+}
+function connect(){
+  if(!jp||jp.destroyed||jp.disconnected)return retry(3000);
+  if(jc&&jc.open)return;
+  jc=jp.connect(PFX+J.code,{reliable:true});
+  jc.on('open',()=>{pmsg='';jc.send({t:'hi',pid,name:J.name});render()});
+  jc.on('data',m=>{if(m&&m.t==='st'){PS=m;render()}else if(m&&m.t==='full'){pmsg='房間已滿或已經開始，請找主持人。';render()}});
+  jc.on('close',()=>{pmsg='和主持人斷線，重新連線中…';render();retry(3000)});
+}
+function leave(){clearTimeout(rt);try{jp&&jp.destroy()}catch(e){}jp=null;jc=null;PS=null;J.joined=false;LS.set('wwjoin',J)}
+
+const rn=i=>R[S.roles[i]].n;
+
+function deal(){
+  const r=[];ORDER.forEach(k=>{for(let i=0;i<(S.c[k]||0);i++)r.push(k)});
+  for(let i=r.length-1;i>0;i--){const j=rnd(i+1);[r[i],r[j]]=[r[j],r[i]]}
+  Object.assign(S,{roles:r,alive:r.map(()=>true),phase:'deal',d:0,show:false,gid:rnd(256)});
+}
+function startHost(){
+  Object.assign(S,{phase:'host',night:1,stage:'night',step:0,t:blankT(),pot:{save:1,poison:1},lastG:-1,shot:-1,log:[],win:'',hide:false,vsel:null,voted:'',dawn:'',idiotUsed:false,lovers:[],charm:-1,lastCharm:-1,curse:-1,lastCurse:-1,lastExile:-1,knightUsed:false,dm:null,boomer:-1,note:''});
+}
+function die(i,why){
+  if(i<0||!S.alive[i])return;S.alive[i]=false;lg(`${i+1} 號（${rn(i)}）${why}`);
+  if(S.lovers.length===2&&S.lovers.includes(i))die(S.lovers.find(x=>x!==i),'因情侶死亡而殉情');
+  if(S.roles[i]==='beauty'&&S.charm>=0&&S.charm!==i)die(S.charm,'被狼美人魅惑，一起殉情');
+}
+function checkWin(){
+  const lv=S.lovers.length===2?S.lovers:[];
+  const third=lv.length&&isW(lv[0])!==isW(lv[1])?[...lv,...who('cupid')]:[];
+  const inT=i=>third.includes(i),live=S.roles.map((r,i)=>i).filter(i=>S.alive[i]);
+  const al=k=>live.some(i=>!inT(i)&&R[S.roles[i]].t===k);
+  const had=k=>S.roles.some((r,i)=>!inT(i)&&R[r].t===k);
+  const tAlive=live.some(inT);
+  let w='';
+  if(third.length&&live.length&&live.every(inT))w='第三方（情侶）獲勝';
+  else if(!tAlive&&!al('w'))w='好人陣營獲勝';
+  else if(!tAlive&&((had('g')&&!al('g'))||(had('v')&&!al('v'))))w='狼人陣營獲勝';
+  if(w&&!S.win)lg('遊戲結束：'+w);
+  S.win=w;
+}
+function dawn(){
+  const t=S.t,k=t.kill??-1,p=t.poison??-1,before=S.alive.slice(),direct=[];
+  S.charm=t.charm??-1;S.lastCharm=S.charm;S.curse=t.curse??-1;S.lastCurse=S.curse;
+  if(k>=0){const g=t.guard===k,s=t.save;if(g===s)direct.push(k)}
+  if(t.save)S.pot.save=0;if(p>=0)S.pot.poison=0;
+  S.lastG=t.guard??-1;
+  const f=(x,l)=>x>=0?`／${l} ${x+1}號`:'';
+  lg(`第 ${S.night} 夜：刀 ${k>=0?k+1+'號':'空'}${f(t.guard??-1,'守')}${t.save?'／女巫救人':''}${f(p,'毒')}${f(S.charm,'魅惑')}${f(S.curse,'詛咒')}`);
+  direct.forEach(i=>die(i,'夜晚死亡'));die(p,'被毒死');
+  const dead=before.map((a,i)=>a&&!S.alive[i]?i:-1).filter(i=>i>=0);
+  S.shot=direct.find(i=>gun(i)&&i!==p)??-1;
+  S.dawn=dead.length?`昨晚 ${nums(dead)}死亡。`:'昨晚是平安夜。';
+  S.stage='dawn';checkWin();
+}
+
+function grid(act,sel,dis=()=>false,none='不選'){
+  const on=i=>Array.isArray(sel)?sel.includes(i):sel===i;
+  return `<div class="grid">${S.roles.map((r,i)=>S.alive[i]?`<button class="num ${on(i)?'on':''}" data-act="${act}" data-i="${i}" ${dis(i)?'disabled':''}>${i+1}</button>`:'').join('')}${none?`<button class="num none ${sel===-1?'on':''}" data-act="${act}" data-i="-1">${none}</button>`:''}</div>`;
+}
+
+function vSetup(){
+  const nw=wolvesCount(),s=sum(),ok=s===S.n&&nw>0;
+  return `<section class="card">
+<h2>玩家人數</h2>
+<div class="step"><button data-act="n" data-d="-1" aria-label="減少">−</button><b>${S.n}</b><span>人（不含主持人）</span><button data-act="n" data-d="1" aria-label="增加">+</button></div>
+</section>
+<section class="card">
+<h2>角色配置</h2>
+${GROUPS.map(([g,ks])=>`<h3 class="grp">${g}</h3>`+ks.map(k=>`<div class="row"><span class="tag ${R[k].t}">${R[k].n}</span><small>${R[k].d}</small><div class="step"><button data-act="c" data-k="${k}" data-d="-1" aria-label="${R[k].n}減一">−</button><b>${S.c[k]||0}</b><button data-act="c" data-k="${k}" data-d="1" aria-label="${R[k].n}加一">+</button></div></div>`).join('')).join('')}
+<p class="sum ${ok?'':'bad'}">已分配 ${s} / ${S.n} 人${nw?'':'，至少要有一隻狼'}</p>
+<button class="ghost" data-act="preset">依人數套用推薦配置</button>
+</section>
+<button class="main" data-act="openroom" ${ok?'':'disabled'}>開房間，邀請玩家加入</button>
+<button class="ghost" data-act="deal" ${ok?'':'disabled'}>不開房：一支手機輪流看身分</button>
+<section class="card"><h2>我是玩家</h2><p class="note">朋友已經開好房間？輸入房號加入。</p><button data-act="gojoin">加入房間</button></section>`;
+}
+const wolvesCount=()=>GROUPS[0][1].reduce((a,k)=>a+(S.c[k]||0),0);
+
+function vDeal(){
+  const dots=`<div class="dots">${S.roles.map((r,i)=>`<i class="${i<S.d?'on':''}"></i>`).join('')}</div>`;
+  if(S.d>=S.n)return `<section class="card pass"><p>所有人都看過身分了</p><div class="big" style="font-size:48px">請交還主持人</div>${dots}</section><button class="main" data-act="host">進入主持模式</button>`;
+  const no=S.d+1;
+  if(!S.show)return `<section class="card pass"><p>請把手機交給</p><div class="big">${no} 號</div><p>其他人請不要看螢幕</p></section><button class="main" data-act="reveal">我是 ${no} 號，翻開身分</button>${dots}`;
+  const r=S.roles[S.d],m=R[r],col=m.t==='w'?'var(--wolf)':m.t==='g'?'var(--god)':'var(--vill)';
+  const others=pack().filter(i=>i!==S.d);
+  const mates=r==='garg'?'<p><b>你不知道狼同伴是誰。</b></p>':r==='hidden'?`<p><b>狼同伴（他們不知道你）：</b>${tagged(others)}</p>`:m.t==='w'?`<p><b>你的狼同伴：</b>${tagged(others)}</p>`:'';
+  const side=m.t==='w'?'狼人陣營':r==='cupid'?'好人陣營（若連出人狼戀，改為第三方）':'好人陣營';
+  return `<section class="role" style="color:${col}"><p style="color:var(--mute)">${no} 號，你的身分是</p><div class="nm">${m.n}</div><p>${m.d}</p>${mates}<p style="color:var(--mute);margin-top:12px">${side}</p></section><button class="main" data-act="hide">記住了，蓋上</button>`;
+}
+
+const badHost=()=>!/^https?:$/.test(location.protocol)||/(^|\.)app\.netlify\.com$|^localhost$/.test(location.hostname);
+function siteBase(){const b=(LS.get('wwbase')||'').trim();return b||location.origin+location.pathname}
+function joinUrl(){return siteBase().replace(/[?#].*$/,'')+'?join='+S.room}
+function vRoom(){
+  const ps=S.players||[],u=joinUrl();
+  let qr='';try{const q=qrcode(0,'M');q.addData(u);q.make();qr=q.createSvgTag(6,2)}catch(e){}
+  return `<section class="card room"><p class="note">${esc(net)}</p><p style="margin:0">房號</p><div class="code">${esc(S.room)}</div>${qr?`<div class="qr">${qr}</div>`:''}<p class="note">請大家掃 QR Code，或打開下面的網址後輸入名字入座</p>
+${badHost()&&!LS.get('wwbase')?`<p class="warn">你現在開的不是公開網址，朋友點了會要求登入或打不開。請把下面改成你網站的公開網址（結尾是 .netlify.app），或直接用那個網址重新打開本頁。</p>`:''}
+<label class="fld" style="width:100%;text-align:start">網站公開網址（玩家打開的地方）<input id="base" value="${esc(siteBase())}" placeholder="https://xxx.netlify.app" inputmode="url"></label>
+<div class="lk" style="width:100%;grid-template-columns:minmax(0,1fr) auto auto"><input readonly value="${esc(u)}" data-sel aria-label="加入網址"><button data-act="copy">${copied===0?'已複製':'複製'}</button><a href="https://line.me/R/share?text=${encodeURIComponent('來玩狼人殺！點這裡加入房間 '+S.room+'\n'+u)}" target="_blank" rel="noopener">LINE</a></div>${copied===-2?'<p class="warn">這裡不能自動複製，請長按網址手動複製。</p>':''}</section>
+<section class="card"><h2>已入座 ${ps.length} / ${S.n}</h2>
+${ps.length?ps.map((p,i)=>`<div class="seat"><b>${i+1} 號</b><span>${esc(p.name)}</span><i class="${conns[p.pid]&&conns[p.pid].open?'on-dot':'off-dot'}" title="${conns[p.pid]?'在線':'離線'}"></i><button data-act="kick" data-i="${i}">移除</button></div>`).join(''):'<p class="note">還沒有人加入。座位依加入順序排，主持人不用入座。</p>'}
+${ps.length>S.n?'<p class="warn">人數超過設定，請移除多的人。</p>':''}</section>
+<button class="main" data-act="roomdeal" ${ps.length===S.n?'':'disabled'}>${ps.length===S.n?'人到齊了，發牌！':`還差 ${S.n-ps.length} 人`}</button>
+<button class="ghost" data-act="setup" style="opacity:.6">${S.arm==='setup'?'再按一次確認（會關閉房間）':'關閉房間，回到設定'}</button>`;
+}
+function vJoin(){
+  if(!J.joined)return `<form class="card" id="jf"><h2>加入房間</h2>
+<label class="fld">房號<input id="jcode" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(J.code||'')}" required></label>
+<label class="fld">你的名字<input id="jname" maxlength="12" autocomplete="nickname" value="${esc(J.name||'')}" required></label>
+<button class="main" type="submit">入座</button></form>${MODE==='player'&&!qs.get('join')?'<button class="ghost" data-act="gohost">我是主持人</button>':''}`;
+  const st=pmsg?`<p class="${PS?'warn':'note'}" style="text-align:center">${esc(pmsg)}</p>`:'';
+  if(!PS)return `<section class="card pass"><p>房間 ${esc(J.code)}・${esc(J.name)}</p><div class="big" style="font-size:40px">連線中…</div>${st}</section><button class="ghost" data-act="leave">換房間或改名字</button>`;
+  const names=PS.names||[];
+  const table=`<div class="pls">${names.map((nm,i)=>`<div class="pl ${PS.alive&&!PS.alive[i]?'dead':''}" style="border:1px solid var(--line);border-radius:12px;background:var(--bg2)">${i+1}<span class="who">${esc(nm)}</span></div>`).join('')}</div>`;
+  if(!PS.dealt)return `<section class="card pass"><p>你是 ${esc(names[PS.seat]||J.name)}，座位</p><div class="big">${PS.seat+1} 號</div><p>已入座 ${names.length} / ${PS.n}，等主持人發牌…</p>${st}</section><section class="card"><h2>座位</h2>${table}</section><button class="ghost" data-act="leave">離開房間</button>`;
+  const m=R[PS.role]||R.vill,col=m.t==='w'?'var(--wolf)':m.t==='g'?'var(--god)':'var(--vill)',r=PS.role;
+  const mn=a=>(a||[]).length?a.map(i=>`${i+1} 號 ${esc(names[i]||'')}`).join('、'):'無';
+  const mates=r==='garg'?'<p><b>你不知道狼同伴是誰。</b></p>':r==='hidden'?`<p><b>狼同伴（他們不知道你）：</b>${mn(PS.mates)}</p>`:m.t==='w'?`<p><b>你的狼同伴：</b>${mn(PS.mates)}</p>`:'';
+  const lover=PS.lover!=null?`<p><b>♥ 你的情侶：</b>${mn([PS.lover])}</p>`:'';
+  const side=m.t==='w'?'狼人陣營':r==='cupid'?'好人陣營（若連出人狼戀，改為第三方）':'好人陣營';
+  const card=flip?`<section class="role" style="color:${col}"><p style="color:var(--mute)">${PS.seat+1} 號，你的身分是</p><div class="nm">${m.n}</div><p>${m.d}</p>${mates}${lover}<p style="color:var(--mute);margin-top:12px">${side}</p></section><button class="main" data-act="flip">蓋上</button>`
+   :`<section class="card pass"><p>${esc(names[PS.seat]||'')}・座位</p><div class="big">${PS.seat+1} 號</div><p>確認旁邊沒人在看，再翻開身分</p></section><button class="main" data-act="flip">翻開我的身分</button>`;
+  return `${PS.win?`<div class="win">${esc(PS.win)}</div>`:''}${card}${st}<section class="card"><div class="bar"><h2>${esc(PS.label||'')}</h2><span>本局 ${gcode(PS.gid||0)}</span></div>${PS.ann?`<div class="script">${esc(PS.ann)}</div>`:''}${table}</section>`;
+}
+
+function vNight(){
+  const ss=steps(),st=ss[S.step],t=S.t,last=S.step===ss.length-1;
+  let body='';
+  if(st!=='start'){
+    const hold=st==='wolf'?pack():who(st),live=st==='wolf'?killers():hold.filter(i=>S.alive[i]);
+    body+=`<p class="note">${st==='wolf'?'睜眼的狼':R[st].n}：${st==='wolf'?tagged(hold):nums(hold)}</p>`;
+    if(st==='wolf'&&live.some(loner))body+=`<p class="warn">狼隊只剩 ${tagged(live)}，改由他睜眼刀人。</p>`;
+    if(!live.length)body+=`<p class="warn">此角色已全部出局。仍請照唸台詞、停頓幾秒，避免讓大家聽出來。</p>`;
+    else if(st==='cupid')body+=`<h3>選兩位情侶</h3>${grid('love',S.lovers,()=>false,'')}${S.lovers.length===2?`<p class="res">情侶：${nums(S.lovers)}${isW(S.lovers[0])!==isW(S.lovers[1])?'（人狼戀，成為第三方）':''}</p>`:'<p class="note">點兩個號碼；再點一次可取消。</p>'}`;
+    else if(st==='guard')body+=`<h3>守護誰？</h3>${grid('p-guard',t.guard,i=>i===S.lastG,'空守')}${S.lastG>=0?`<p class="note">昨晚守 ${S.lastG+1} 號，今晚不能再守。</p>`:''}`;
+    else if(st==='wolf')body+=`<h3>狼人殺誰？</h3>${grid('p-kill',t.kill,()=>false,'空刀')}`;
+    else if(st==='beauty')body+=`<h3>魅惑誰？</h3>${grid('p-charm',t.charm,i=>i===S.lastCharm||S.roles[i]==='beauty','不魅惑')}${S.lastCharm>=0?`<p class="note">昨晚魅惑 ${S.lastCharm+1} 號，今晚不能再選。</p>`:''}`;
+    else if(st==='witch'){
+      const k=t.kill??-1;
+      body+=`<p class="res">今晚被殺：${k>=0?k+1+' 號':'無（空刀）'}</p>`;
+      body+=S.pot.save?`<button class="tg ${t.save?'on':''}" data-act="save" ${k<0||(t.poison??-1)>=0?'disabled':''}>${t.save?'已用解藥救他':'使用解藥救人'}</button>`:`<p class="note">解藥已用完（主持人比劃「無」即可）</p>`;
+      body+=S.pot.poison?(t.save?`<p class="note">今晚已用解藥，不能再用毒藥。</p>`:`<h3>要毒誰？</h3>${grid('p-poison',t.poison,()=>false,'不用毒')}`):`<p class="note">毒藥已用完</p>`;
+    }
+    else if(st==='seer'){
+      body+=`<h3>查驗誰？</h3>${grid('p-check',t.check,i=>who('seer').includes(i),'')}`;
+      const c=t.check??-1,bad=c>=0&&isW(c)&&S.roles[c]!=='hidden';
+      if(c>=0)body+=`<p class="res">${c+1} 號是 <span style="color:${bad?'var(--wolf)':'var(--god)'}">${bad?'狼人（倒讚）':'好人（比讚）'}</span></p>${S.roles[c]==='hidden'?'<p class="note">他其實是隱狼，但預言家看到好人。</p>':''}`;
+    }
+    else if(st==='garg'){
+      body+=`<h3>查驗誰？</h3>${grid('p-gcheck',t.gcheck,i=>S.roles[i]==='garg','')}`;
+      if((t.gcheck??-1)>=0)body+=`<p class="res">${t.gcheck+1} 號的角色是 <span style="color:var(--moon)">${rn(t.gcheck)}</span></p>`;
+    }
+    else if(st==='keeper'){
+      const x=S.lastExile;
+      body+=x>=0?`<p class="res">${x+1} 號是 <span style="color:${isW(x)?'var(--wolf)':'var(--god)'}">${isW(x)?'狼人（倒讚）':'好人（比讚）'}</span></p>`:'<p class="res">還沒有人被投票出局，向他搖頭。</p>';
+    }
+    else if(st==='crow')body+=`<h3>詛咒誰？</h3>${grid('p-curse',t.curse,i=>i===S.lastCurse,'不詛咒')}${S.lastCurse>=0?`<p class="note">昨晚詛咒 ${S.lastCurse+1} 號，今晚不能再選。</p>`:''}`;
+  }
+  return `<div class="script">${SCRIPT[st]}</div>${body}
+<div class="nav">${S.step>0?'<button data-act="prev">上一步</button>':'<span></span>'}<button class="main" data-act="next">${last?'天亮了，結算':'下一步'}</button></div>`;
+}
+
+function shotBox(){
+  return S.shot>=0&&!S.win?`<div class="shot"><h3>${S.shot+1} 號${rn(S.shot)}出局，可以開槍</h3><p class="note">請${rn(S.shot)}亮牌並指定一人帶走。</p>${grid('shoot',null,()=>false,'不開槍')}</div>`:'';
+}
+
+function vDawn(){
+  return `<div class="script">天亮了，所有人請睜眼。${S.dawn}${S.dawn.includes('死亡')&&S.night===1?'請死者發表遺言。':''}</div>${shotBox()}
+<button class="main" data-act="toDay" ${S.shot>=0||S.win?'disabled':''}>進入白天發言與投票</button>`;
+}
+
+function dayActs(){
+  if(S.win)return '';
+  const kn=who('knight').find(i=>S.alive[i]);
+  const bm=wolves().filter(i=>S.alive[i]&&!['beauty','garg'].includes(S.roles[i]));
+  let h=`<div class="acts">${kn!==undefined&&!S.knightUsed?`<button class="tg ${S.dm==='duel'?'on':''}" data-act="dm" data-k="duel">騎士決鬥</button>`:''}${bm.length?`<button class="tg ${S.dm==='boom'||S.dm==='wwk'?'on':''}" data-act="dm" data-k="boom">狼人自爆</button>`:''}</div>`;
+  if(S.dm==='duel')h+=`<h3>騎士（${kn+1} 號）要決鬥誰？</h3>${grid('duel',null,i=>i===kn,'')}`;
+  if(S.dm==='boom')h+=`<h3>誰自爆？</h3>${grid('boom',null,i=>!bm.includes(i),'')}`;
+  if(S.dm==='wwk')h+=`<h3>白狼王（${S.boomer+1} 號）要帶走誰？</h3>${grid('wwk',null,i=>i===S.boomer,'')}`;
+  return h;
+}
+
+function vDay(){
+  if(!S.voted){
+    const cur=S.curse>=0&&S.alive[S.curse]?`<p class="note">烏鴉詛咒：${S.curse+1} 號今天投票額外 +2 票。</p>`:'';
+    return `<div class="script">請從存活玩家開始依序發言，發言結束後一起投票。</div>${S.note?`<p class="warn">${S.note}</p>`:''}${cur}${dayActs()}<h3>投票出局的是？</h3>${grid('p-vote',S.vsel,()=>false,'無人出局')}
+<button class="main" data-act="exile" ${S.vsel===null?'disabled':''}>公布投票結果</button>`;
+  }
+  return `<div class="script">${S.voted}</div>${shotBox()}
+<button class="main" data-act="nextNight" ${S.shot>=0||S.win?'disabled':''}>天黑，進入第 ${S.night+1} 夜</button>`;
+}
+
+function vHost(){
+  const al=S.alive.filter(Boolean).length;
+  const label=S.stage==='night'?`第 ${S.night} 夜`:S.stage==='dawn'?`第 ${S.night} 天・天亮`:`第 ${S.night} 天・白天`;
+  const flow=S.stage==='night'?vNight():S.stage==='dawn'?vDawn():vDay();
+  const mark=i=>(S.lovers.includes(i)?'♥':'')+(S.charm===i&&S.alive[i]?'✦':'');
+  return `${S.win?`<div class="win">${S.win}</div>`:''}
+<section class="card"><div class="bar"><h2>${label}</h2><span>存活 ${al} / ${S.n}</span><button data-act="hideRoles">${S.hide?'顯示身分':'隱藏身分'}</button></div>
+${S.players?`<p class="note">房間 ${esc(S.room)}・在線 ${S.players.filter(p=>conns[p.pid]&&conns[p.pid].open).length} / ${S.n}　${esc(net)}</p>`:''}
+<div class="pls">${S.roles.map((r,i)=>`<button class="pl ${S.alive[i]?'':'dead'}" data-act="tog" data-i="${i}">${i+1}${S.hide?'':mark(i)}<small class="${S.hide?'':R[r].t}">${S.hide?'・':R[r].n}</small>${S.players&&S.players[i]?`<span class="who">${esc(S.players[i].name)}</span>`:''}</button>`).join('')}</div>
+<p class="note">點玩家可手動切換存活（修正用）。藥水：解藥${S.pot.save?'✓':'✗'}　毒藥${S.pot.poison?'✓':'✗'}${has('cupid')?'　♥ 情侶':''}${has('beauty')?'　✦ 被魅惑':''}</p></section>
+<section class="card">${flow}</section>
+${S.log.length?`<section class="card"><h2>紀錄</h2><ol class="log">${S.log.map(s=>`<li>${s}</li>`).join('')}</ol></section>`:''}
+<div class="foot"><button data-act="again" class="${S.arm==='again'?'arm':''}">${S.arm==='again'?'再按一次確認':'同配置重新發牌'}</button><button data-act="setup" class="${S.arm==='setup'?'arm':''}">${S.arm==='setup'?'再按一次確認':'回到設定'}</button></div>`;
+}
+
+function render(){
+  if(MODE==='player'){app.innerHTML=vJoin();document.querySelector('header p').textContent='玩家畫面：只有你看得到自己的身分';return}
+  document.querySelector('header p').textContent='一支手機輪流看身分，或開房間讓大家用自己的手機看';
+  app.innerHTML=S.phase==='room'?vRoom():S.phase==='setup'?vSetup():S.phase==='deal'?vDeal()+`<button class="ghost" data-act="setup" style="opacity:.6">${S.arm==='setup'?'再按一次確認取消':'取消，回到設定'}</button>`:vHost();
+  save();
+  if(peer)sync();
+}
+function toNight(msg){S.voted=msg;S.dm=null}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act;let i=+b.dataset.i;const d=+b.dataset.d,k=b.dataset.k;
+  const armed=S.arm===a;if(a!=='again'&&a!=='setup'||!armed)S.arm=null;
+  let top=false;
+  if(a==='n'){S.n=Math.min(18,Math.max(5,S.n+d));S.c=preset(S.n)}
+  else if(a==='c'){S.c[k]=Math.max(0,(S.c[k]||0)+d)}
+  else if(a==='preset'){S.c=preset(S.n)}
+  else if(a==='deal'){deal();top=true}
+  else if(a==='openroom'){S.phase='room';S.players=[];hostOpen();top=true}
+  else if(a==='kick'){const p=S.players.splice(i,1)[0];const c=p&&conns[p.pid];if(c){try{c.send({t:'full'});c.close()}catch(e){}delete conns[p.pid]}}
+  else if(a==='roomdeal'){deal();startHost();top=true}
+  else if(a==='gojoin'){MODE='player';top=true}
+  else if(a==='gohost'){MODE='host';top=true}
+  else if(a==='leave'){leave();pmsg=''}
+  else if(a==='flip'){flip=!flip}
+  else if(a==='copy'){const u=joinUrl();i=0;copied=-1;const ok=()=>{copied=i;render()},no=()=>{copied=-2;render()};try{navigator.clipboard.writeText(u).then(ok,no)}catch(e){no()}}
+  else if(a==='reveal'){S.show=true}
+  else if(a==='hide'){S.show=false;S.d++;top=true}
+  else if(a==='host'){startHost();top=true}
+  else if(a.startsWith('p-')){const f=a.slice(2);if(f==='vote')S.vsel=i;else{S.t[f]=i;if(f==='kill'&&i<0)S.t.save=false}}
+  else if(a==='love'){const L=S.lovers,x=L.indexOf(i);if(x>=0)L.splice(x,1);else if(L.length<2)L.push(i)}
+  else if(a==='save'){S.t.save=!S.t.save;if(S.t.save)S.t.poison=null}
+  else if(a==='prev'){S.step--}
+  else if(a==='next'){if(S.step<steps().length-1)S.step++;else{if(S.night===1&&S.lovers.length===2)lg(`丘比特連結情侶：${nums(S.lovers)}`);dawn();top=true}}
+  else if(a==='shoot'){const h=S.shot;S.shot=-1;if(i>=0){die(i,`被 ${h+1} 號${rn(h)}帶走`);if(gun(i)&&!S.alive[i])S.shot=i}else lg(`${h+1} 號${rn(h)}沒有開槍`);checkWin()}
+  else if(a==='toDay'){S.stage='day';S.vsel=null;S.voted='';S.dm=null;S.note=''}
+  else if(a==='dm'){S.dm=S.dm===k||(k==='boom'&&S.dm==='wwk')?null:k}
+  else if(a==='duel'){
+    const kn=who('knight').find(x=>S.alive[x]);S.knightUsed=true;S.dm=null;
+    if(isW(i)){die(i,`被 ${kn+1} 號騎士決鬥出局`);toNight(`騎士決鬥成功！${i+1} 號是狼人，出局。直接進入黑夜。`)}
+    else{die(kn,`決鬥 ${i+1} 號失敗，以死謝罪`);S.note=`騎士決鬥失敗：${i+1} 號是好人，騎士 ${kn+1} 號出局，繼續發言投票。`}
+    checkWin();
+  }
+  else if(a==='boom'){
+    if(S.roles[i]==='wwk'){S.boomer=i;S.dm='wwk'}
+    else{die(i,'白天自爆');toNight(`${i+1} 號自爆，今天不投票，直接進入黑夜。`);checkWin()}
+  }
+  else if(a==='wwk'){const w=S.boomer;die(w,'白狼王自爆');die(i,`被 ${w+1} 號白狼王帶走`);if(gun(i))S.shot=i;toNight(`${w+1} 號白狼王自爆，帶走 ${i+1} 號（無遺言）。直接進入黑夜。`);checkWin()}
+  else if(a==='exile'){
+    const v=S.vsel;
+    if(v<0){S.voted='平票或棄票，今天無人出局。';lg(`第 ${S.night} 天：無人出局`)}
+    else if(S.roles[v]==='idiot'&&!S.idiotUsed){S.idiotUsed=true;S.voted=`${v+1} 號翻牌是白痴，免於出局，但之後不能投票。`;lg(`第 ${S.night} 天：${v+1} 號白痴翻牌免死`)}
+    else{die(v,'被投票出局');S.lastExile=v;S.voted=`${v+1} 號被投票出局，請發表遺言。`;if(gun(v))S.shot=v;checkWin()}
+  }
+  else if(a==='nextNight'){S.night++;S.stage='night';S.step=0;S.t=blankT();top=true}
+  else if(a==='tog'){S.alive[i]=!S.alive[i];lg(`主持人手動將 ${i+1} 號設為${S.alive[i]?'存活':'出局'}`);checkWin()}
+  else if(a==='hideRoles'){S.hide=!S.hide}
+  else if(a==='again'){if(armed){S.arm=null;deal();if(S.players)startHost();top=true}else S.arm='again'}
+  else if(a==='setup'){if(armed){hostClose();S={phase:'setup',n:S.n,c:S.c};top=true}else S.arm='setup'}
+  render();
+  if(top)window.scrollTo(0,0);
+});
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const code=(document.getElementById('jcode').value||'').replace(/\D/g,'').slice(0,4),name=document.getElementById('jname').value.trim().slice(0,12);
+  if(code.length!==4){pmsg='房號是 4 位數字';return}
+  if(!name)return;
+  if(J.code!==code){PS=null}
+  J={code,name,joined:true};LS.set('wwjoin',J);join();render();
+});
+app.addEventListener('change',e=>{if(e.target.id==='base'){let v=e.target.value.trim();if(v&&!/^https?:\/\//.test(v))v='https://'+v;LS.set('wwbase',v);render()}});
+app.addEventListener('focusin',e=>{if(e.target.matches('[data-sel]'))e.target.select()});
+if(MODE==='player'){const c=(qs.get('join')||'').replace(/\D/g,'').slice(0,4);if(c&&J.code!==c)J={code:c,name:J.name||'',joined:false};if(J.joined&&J.code&&J.name)join()}
+else if(S.room&&(S.phase==='room'||(S.phase==='host'&&S.players)))hostOpen();
+render();
+}
+</script>
+</body>
+</html>
